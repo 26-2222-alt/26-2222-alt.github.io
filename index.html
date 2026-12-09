@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>프롬프트메이커 | AI 개인 소개 웹페이지</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* 기본 배경 및 타이포그래피 설정 */
+    body {
+      font-family: 'Inter', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 20%, rgba(168, 85, 247, 0.15), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.08), transparent 45%);
+      color: #cbd5e1;
+      line-height: 1.75;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 네온 글로우 컨테이너 효과 */
+    .neon-container {
+      box-shadow:
+        0 0 32px rgba(56, 189, 248, 0.13),
+        0 0 64px rgba(168, 85, 247, 0.11);
+    }
+
+    /* 카드 호버 네온 인터랙션 */
+    .neon-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .neon-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 10px 26px -6px rgba(56, 189, 248, 0.2);
+    }
+
+    /* 타자기 효과 커서 깜빡임 애니메이션 */
+    .typing-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.15em;
+      background: linear-gradient(180deg, #38bdf8, #a855f7);
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blinkCursor 0.8s steps(2, start) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* 꿀팁 전환 애니메이션 */
+    .tip-transition {
+      animation: tipSlideUp 0.3s ease;
+    }
+
+    @keyframes tipSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center px-4 py-10 sm:px-6">
+  <!-- 메인 프로필 카드 컨테이너 -->
+  <main class="w-full max-w-4xl bg-slate-950/90 backdrop-blur-md border border-[#38bdf8]/35 rounded-3xl p-6 sm:p-10 neon-container">
+    
+    <!-- 1. 상단 프로필 영역 -->
+    <header class="mb-9">
+      <!-- 배지 -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#38bdf8]/10 border border-[#38bdf8]/40 text-[#38bdf8] text-xs sm:text-sm font-bold tracking-wider mb-4">
+        <span class="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse"></span>
+        <span class="font-mono-code">AI PERSONAL PROFILE</span>
+      </div>
+
+      <!-- 제목 -->
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-[#38bdf8] via-sky-300 to-[#a855f7] bg-clip-text text-transparent mb-4">
+        프롬프트메이커
+      </h1>
+
+      <!-- 타자기 인사말 박스 -->
+      <div class="bg-[#0d1424] border border-slate-800/90 rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-mono-code text-[#a855f7] tracking-wide">AI_RESPONSE_STREAM</span>
+          <button
+            id="replayGreetingBtn"
+            type="button"
+            class="text-xs text-slate-400 hover:text-[#38bdf8] transition px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 cursor-pointer"
+            title="인사말 다시 출력"
+          >
+            ↻ 다시 출력
+          </button>
+        </div>
+        <p class="text-[#cbd5e1] text-base sm:text-lg min-h-[3.5rem]">
+          <span id="typingText"></span><span class="typing-cursor" aria-hidden="true"></span>
+        </p>
+      </div>
+    </header>
+
+    <!-- 2. 좋아하는 것 영역 (3개의 카드 그리드) -->
+    <section class="mb-9" aria-labelledby="likes-title">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#38bdf8] to-[#a855f7]"></span>
+        <h2 id="likes-title" class="text-lg sm:text-xl font-bold text-slate-100">
+          좋아하는 것
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- 카드 1: 생성형 AI 실험하기 -->
+        <article class="neon-card bg-[#0d1424]/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-[#38bdf8]/15 border border-[#38bdf8]/35 flex items-center justify-center text-[#38bdf8] mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.5V3" />
+              </svg>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-[#38bdf8] mb-2">
+              생성형 AI 실험하기
+            </h3>
+            <p class="text-sm sm:text-base text-[#cbd5e1]">
+              질문 방식을 조금씩 바꿔 가며 AI가 어떻게 다르게 답하는지 실험해요.
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-xs font-mono-code text-[#38bdf8]/75">#Prompt_Lab</span>
+        </article>
+
+        <!-- 카드 2: AI 모델 비교 분석 -->
+        <article class="neon-card bg-[#0d1424]/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-[#a855f7]/15 border border-[#a855f7]/35 flex items-center justify-center text-[#a855f7] mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h12m-12 6h18M17 10l4 4m0-4l-4 4" />
+              </svg>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-[#a855f7] mb-2">
+              AI 모델 비교 분석
+            </h3>
+            <p class="text-sm sm:text-base text-[#cbd5e1]">
+              상황에 따라 어떤 AI 도구가 더 정확하고 유용한지 비교해 봅니다.
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-xs font-mono-code text-[#a855f7]/75">#Model_Compare</span>
+        </article>
+
+        <!-- 카드 3: 데이터 패턴 찾기 -->
+        <article class="neon-card bg-[#0d1424]/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16V9m5 7V5m5 11v-4" />
+              </svg>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-sky-300 mb-2">
+              데이터 패턴 찾기
+            </h3>
+            <p class="text-sm sm:text-base text-[#cbd5e1]">
+              흩어진 정보 속에서 규칙을 발견하고 깔끔하게 정리하는 걸 좋아해요.
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-xs font-mono-code text-sky-300/75">#Data_Pattern</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. 반 친구들에게 하고 싶은 말 영역 -->
+    <section class="mb-9" aria-labelledby="message-title">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#a855f7] to-[#38bdf8]"></span>
+        <h2 id="message-title" class="text-lg sm:text-xl font-bold text-slate-100">
+          반 친구들에게 하고 싶은 말
+        </h2>
+      </div>
+
+      <blockquote class="bg-gradient-to-r from-[#38bdf8]/10 via-[#0d1424] to-[#a855f7]/10 border border-[#a855f7]/40 rounded-2xl p-5 sm:p-6">
+        <p class="text-[#cbd5e1] text-base sm:text-lg font-medium">
+          "AI를 잘 다루는 가장 좋은 방법은 직접 물어보고 실험해 보는 거라고 생각해요. 다 같이 재미있게 활용해보자!"
+        </p>
+      </blockquote>
+    </section>
+
+    <!-- 4. 미니 프롬프트 박스 (하단 인터랙티브 영역) -->
+    <section aria-labelledby="prompt-box-title">
+      <div class="bg-[#0d1424] border border-[#38bdf8]/45 rounded-2xl p-5 sm:p-6">
+        <!-- 상단 제목 및 순서 카운터 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 id="prompt-box-title" class="text-base sm:text-lg font-bold text-slate-100">
+            💡 미니 프롬프트 박스 · AI 사용 꿀팁
+          </h2>
+          <span
+            id="tipCounter"
+            class="font-mono-code text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-[#a855f7]/15 border border-[#a855f7]/45 text-purple-200"
+          >
+            1 / 4
+          </span>
+        </div>
+
+        <!-- 꿀팁 출력 상자 -->
+        <div class="bg-[#070b14] border border-slate-800 rounded-xl p-4 sm:p-5 mb-4 min-h-[5.5rem] flex items-center">
+          <p id="tipContent" class="text-[#cbd5e1] text-sm sm:text-base">
+            역할을 먼저 정해주면(예: "고등학생 눈높이로 쉽게 설명해줘") 훨씬 이해하기 쉬운 답변을 받을 수 있어요!
+          </p>
+        </div>
+
+        <!-- 전환 버튼 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="text-xs text-slate-400">
+            버튼을 클릭하면 다음 AI 활용 꿀팁으로 바뀝니다.
+          </span>
+          <button
+            id="nextTipBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm sm:text-base text-[#070b14] bg-gradient-to-r from-[#38bdf8] to-[#a855f7] hover:opacity-95 active:scale-[0.98] transition shadow-lg shadow-[#38bdf8]/20 cursor-pointer"
+          >
+            <span>다른 AI 사용 꿀팁 보기</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 안내 (개인정보 미포함 명시) -->
+    <footer class="mt-8 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span>프롬프트메이커 · 개인 소개 페이지</span>
+      <span>안전한 웹 사용을 위해 개인정보는 포함하지 않았습니다.</span>
+    </footer>
+  </main>
+
+  <script>
+    // 1. 타자기 효과 인사말 구현
+    const greetingSentence =
+      "안녕하세요! 질문 하나로 새로운 아이디어를 만들어내는 프롬프트메이커입니다.";
+    const typingTextEl = document.getElementById("typingText");
+    const replayGreetingBtn = document.getElementById("replayGreetingBtn");
+    let typingInterval = null;
+
+    function runTypewriter() {
+      if (typingInterval) {
+        clearTimeout(typingInterval);
+      }
+      typingTextEl.textContent = "";
+      let idx = 0;
+
+      function typeStep() {
+        if (idx < greetingSentence.length) {
+          typingTextEl.textContent += greetingSentence.charAt(idx);
+          idx++;
+          typingInterval = setTimeout(typeStep, 45);
+        }
+      }
+
+      typeStep();
+    }
+
+    replayGreetingBtn.addEventListener("click", runTypewriter);
+
+    // 2. 미니 프롬프트 박스 - 4개의 AI 활용 꿀팁 및 순서 카운터 구현
+    const aiTipsList = [
+      "역할을 먼저 정해주면(예: \"고등학생 눈높이로 쉽게 설명해줘\") 훨씬 이해하기 쉬운 답변을 받을 수 있어요!",
+      "원하는 출력 형식(표, 3줄 요약, 단계별 목록 등)을 함께 적으면 결과가 훨씬 깔끔해집니다.",
+      "AI가 만든 정보는 사실과 다를 수 있으니 중요한 내용은 반드시 교과서나 공식 자료로 한 번 더 확인하세요.",
+      "한 번에 완벽한 답을 기대하기보다, 부족한 부분을 콕 집어 다시 요청하면 완성도가 크게 올라갑니다."
+    ];
+
+    let currentTipIdx = 0;
+    const tipContentEl = document.getElementById("tipContent");
+    const tipCounterEl = document.getElementById("tipCounter");
+    const nextTipBtn = document.getElementById("nextTipBtn");
+
+    function showNextTip() {
+      currentTipIdx = (currentTipIdx + 1) % aiTipsList.length;
+
+      // 전환 애니메이션 재적용
+      tipContentEl.classList.remove("tip-transition");
+      void tipContentEl.offsetWidth;
+      tipContentEl.textContent = aiTipsList[currentTipIdx];
+      tipContentEl.classList.add("tip-transition");
+
+      // 현재 순서 카운터 업데이트 (예: 1 / 4)
+      tipCounterEl.textContent = `${currentTipIdx + 1} / ${aiTipsList.length}`;
+    }
+
+    nextTipBtn.addEventListener("click", showNextTip);
+
+    // 페이지 로드 시 타자기 인사말 실행
+    window.addEventListener("DOMContentLoaded", runTypewriter);
+  </script>
+</body>
+</html>
